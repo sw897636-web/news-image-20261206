@@ -6,7 +6,7 @@
 
 A make.fun entry for the **news-image-20261206** bounty: one image that sums
 up the world's news of **Sunday 6 December 2026** — 13 dated stories from
-six continents, a numbers strip, a world map with numbered pins, an ALSO ON
+five continents, a numbers strip, a world map with numbered pins, an ALSO ON
 table, and a DATE CHECK footer listing the near-miss news that was excluded
 because it happened on another day.
 
@@ -22,16 +22,16 @@ and chess.com (research cutoff ~13:30 CST, 6 Dec 2026):
 1. Riyadh drones downed (Saudi Arabia)
 2. Barrow leads count (The Gambia)
 3. Man-eater spotted (India)
-4. BTC sinks to $40,833 (Markets)
-5. Bondi, a year on (Australia)
+4. BTC steadies $44,014 (Markets)
+5. Ahead of anniversary (Australia)
 6. Eisenkot deadline (Israel)
 7. Dems curb Iran funds (USA)
-8. Wall St goes 23 hours (Markets)
-9. Surfer killed by shark (Australia)
+8. US exchanges go 23h (Markets)
+9. Suspected shark death (Australia)
 10. F1 decider tonight (UAE)
 11. Gukesh must win (Switzerland)
-12. States ratify quota (India)
-13. Heatwave tops 40°C (Australia)
+12. States to ratify quota (India)
+13. Heatwave to top 40°C (Australia)
 
 Two events scheduled for Sunday night — the Abu Dhabi Grand Prix race and
 Chess World Championship Game 10 — had no outcome yet when this image was

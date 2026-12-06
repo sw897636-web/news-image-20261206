@@ -73,22 +73,22 @@ STORIES = [
     (3, "INDIA", "paw", "CONFIRMED",
      "Man-eater spotted",
      "Tiger T37 seen inside rescue centre",
-     "WHY: Second day of the hunt, animal still free",
+     "WHY: Sighted in zoo campus, not yet caught",
      "Times of India + Mathrubhumi, Sun Dec 6"),
     (4, "MARKETS", "bitcoin", "CONFIRMED",
-     "BTC sinks to $40,833",
+     "BTC steadies $44,014",
      "Low $40,833, steadies $44,014",
      "WHY: The rout is still sliding",
      "Finnhub/Binance snapshot, 05:31 UTC Sun"),
     (5, "AUSTRALIA", "island", "CONFIRMED",
-     "Bondi, a year on",
+     "Ahead of anniversary",
      "Albanese: \u201cmore needs to be done\u201d",
      "WHY: PM concedes the fight is not done",
      "AFP, 06-Dec-2026 09:24"),
     (6, "ISRAEL", "building", "CONFIRMED",
      "Eisenkot deadline",
      "Mandate expires tonight, 61 needed",
-     "WHY: Israel\u2019s next govt decided tonight",
+     "WHY: Tonight: a government, or the mandate ends",
      "Al Jazeera + Haaretz, Sun Dec 6"),
     (7, "USA", "lectern", "CONFIRMED",
      "Dems curb Iran funds",
@@ -96,12 +96,12 @@ STORIES = [
      "WHY: Power of the purse to stop a war",
      "AP via TVNZ, published 04:46 UTC Sun"),
     (8, "MARKETS", "chart", "CONFIRMED",
-     "Wall St goes 23 hours",
-     "Trading 21:00\u201304:00 ET from tonight",
+     "US exchanges go 23h",
+     "23h/day, 1h pause 20:00\u201321:00 ET",
      "WHY: Biggest US market-hours change in years",
      "Fast Company + Nasdaq alert, Dec 4"),
-    (9, "AUSTRALIA", "fin", "CONFIRMED",
-     "Surfer killed by shark",
+    (9, "AUSTRALIA", "fin", "SUSPECTED",
+     "Suspected shark death",
      "Man in his 20s killed at Narooma",
      "WHY: Fatal surf on an unpatrolled beach",
      "Xinhua + AFP, Sun Dec 6"),
@@ -113,17 +113,17 @@ STORIES = [
     (11, "SWITZERLAND", "pawn", "TODAY",
      "Gukesh must win",
      "Game 10, 22:00 CST \u2014 trails 5.5\u20133.5",
-     "WHY: Lose or draw and the title is gone",
+     "WHY: Must win tonight to keep the title alive",
      "chess.com + Sportstar, Sun Dec 6"),
     (12, "INDIA", "column", "CONFIRMED",
-     "States ratify quota",
+     "States to ratify quota",
      "7 states set to ratify; Bihar first",
      "WHY: Women\u2019s quota moves to the states",
      "Times Now + Moneycontrol, Sun Dec 6"),
     (13, "AUSTRALIA", "flame", "CONFIRMED",
-     "Heatwave tops 40\u00b0C",
-     "Fire bans in 9 SA areas + Victoria",
-     "WHY: Summer\u2019s first dangerous heat",
+     "Heatwave to top 40\u00b0C",
+     "Fire bans in 9 South Australia areas",
+     "WHY: Fire bans across South Australia + Victoria",
      "ABC, Sun Dec 6"),
 ]
 
@@ -132,18 +132,18 @@ NUMBERS = [
     ("49.04%", "BARROW \u00b7 GAMBIA COUNT"),
     ("$40,833", "BITCOIN OVERNIGHT LOW"),
     ("23", "HOURS/DAY \u00b7 US TRADING"),
-    ("27", "YASHAR SEATS \u00b7 TIED"),
+    ("16", "BONDI DEATHS (AFP)"),
     ("5.5\u20133.5", "SINDAROV\u2013GUKESH"),
 ]
 
 ALSO_ON = [
     "Two die after charter boat capsizes off Victoria\u2019s Bellarine Peninsula",
     "Perth Bears coach Mal Meninga charged with drink-driving (0.081)",
-    "Australian Open golf final round under way; Japanese leader chases record",
+    "Australian Open golf final round under way; Japanese contender leads",
     "Syed Mushtaq Ali Trophy final tonight: Baroda vs Andhra",
     "Premier League Sunday: north London derby + Tyne-Wear derby tonight",
     "Gambia final results expected Sunday night",
-    "Eisenkot to announce by Sunday evening if he has a government",
+    "OpenAI, Anthropic: AI models found flaws in web encryption maths",
     "Bondi \u2018We Are One\u2019 remembrance concert tonight, 15,000 expected",
 ]
 
@@ -152,6 +152,7 @@ BADGE_STYLE = {
     "OFFICIAL": BLUE2,
     "CLAIM": AMBER,
     "TODAY": RED,
+    "SUSPECTED": AMBER,
 }
 
 # ---------------------------------------------------------------- pictures
@@ -356,7 +357,8 @@ def check_widths():
             print("OVERFLOW chip row #%d: %.0fpx" % (n, row))
             warns += 1
     sub = ("Riyadh drones downed  \u00b7  Barrow leads in Gambia  "
-           "\u00b7  BTC $40,833  \u00b7  F1 decider tonight")
+           "\u00b7  BTC low $40,833, steadies $44,014  \u00b7  F1 decider "
+           "tonight")
     if w(sub, F_R(15)) > 1000:
         print("OVERFLOW subhead: %.0fpx" % w(sub, F_R(15)))
         warns += 1
@@ -367,14 +369,17 @@ def check_widths():
             warns += 1
     foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Hasan executed "
              "\u00b7 F1 qualifying \u00b7 Mangione letter \u00b7 Reko Diq "
-             "ends \u00b7 Lula surgery \u00b7 MI6 speech \u2014 all Dec 5")
+             "ends \u00b7 Lula surgery \u00b7 MI6 speech \u00b7 Hormuz "
+             "tankers \u2014 all Dec 5")
     foot2 = ("Abby Choi \u00b7 BTC $51,575 \u00b7 Woolworths hack "
              "\u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots \u00b7 "
              "Gonz\u00e1lez \u00b7 Netflix tax \u2014 all Dec 4  \u00b7  "
-             "F-16 crash \u2014 Dec 4")
+             "F-16 crash \u2014 Dec 4  \u00b7  Waltz press secretary "
+             "\u2014 Dec 4")
     foot3 = ("CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
              "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
-             "claim    \u00b7    TODAY \u2014 scheduled for tonight")
+             "claim    \u00b7    TODAY \u2014 scheduled for tonight"
+             "    \u00b7    SUSPECTED \u2014 cause unconfirmed")
     for j, line in enumerate((foot1, foot2, foot3), 1):
         if w(line, F_R(12)) > 1000:
             print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, F_R(12))))
@@ -392,7 +397,8 @@ def draw_masthead(d):
            fill=(255, 255, 255), anchor="ma")
     d.text((W // 2, 72),
            "Riyadh drones downed  \u00b7  Barrow leads in Gambia  "
-           "\u00b7  BTC $40,833  \u00b7  F1 decider tonight",
+           "\u00b7  BTC low $40,833, steadies $44,014  \u00b7  F1 decider "
+           "tonight",
            font=F_R(15), fill=(200, 210, 230), anchor="ma")
 
 
@@ -540,18 +546,21 @@ def draw_footer(d):
     d.text((12, 986),
            "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Hasan executed "
            "\u00b7 F1 qualifying \u00b7 Mangione letter \u00b7 Reko Diq "
-           "ends \u00b7 Lula surgery \u00b7 MI6 speech \u2014 all Dec 5",
+           "ends \u00b7 Lula surgery \u00b7 MI6 speech \u00b7 Hormuz "
+           "tankers \u2014 all Dec 5",
            font=F_R(12), fill=INK)
     d.text((12, 998),
            "Abby Choi \u00b7 BTC $51,575 \u00b7 Woolworths hack "
            "\u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots \u00b7 "
            "Gonz\u00e1lez \u00b7 Netflix tax \u2014 all Dec 4  \u00b7  "
-           "F-16 crash \u2014 Dec 4",
+           "F-16 crash \u2014 Dec 4  \u00b7  Waltz press secretary "
+           "\u2014 Dec 4",
            font=F_R(12), fill=INK)
     d.text((12, 1010),
            "CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
            "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
-           "claim    \u00b7    TODAY \u2014 scheduled for tonight",
+           "claim    \u00b7    TODAY \u2014 scheduled for tonight"
+           "    \u00b7    SUSPECTED \u2014 cause unconfirmed",
            font=F_R(12), fill=GRAY)
 
 

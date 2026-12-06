@@ -94,7 +94,7 @@ STORIES = [
      "Dems curb Iran funds",
      "Shutdown leverage on Iran funding",
      "WHY: Power of the purse to stop a war",
-     "AP via TVNZ, published 04:46 UTC Sun"),
+     "AP via TVNZ + Firstpost, 04:46 UTC Sun"),
     (8, "MARKETS", "chart", "CONFIRMED",
      "US exchanges go 23h",
      "23h/day, 1h pause 20:00\u201321:00 ET",
@@ -137,14 +137,10 @@ NUMBERS = [
 ]
 
 ALSO_ON = [
-    "Two die after charter boat capsizes off Victoria\u2019s Bellarine Peninsula",
-    "Perth Bears coach Mal Meninga charged with drink-driving (0.081)",
-    "Australian Open golf final round under way; Japanese contender leads",
-    "Syed Mushtaq Ali Trophy final tonight: Baroda vs Andhra",
-    "Premier League Sunday: north London derby + Tyne-Wear derby tonight",
-    "Gambia final results expected Sunday night",
-    "OpenAI, Anthropic: AI models found flaws in web encryption maths",
-    "Bondi \u2018We Are One\u2019 remembrance concert tonight, 15,000 expected",
+    "Bellarine boat capsize kills 2; Aus Open golf final underway",
+    "Premier League Sunday: London + Tyne-Wear derbies tonight",
+    "Meninga drink-driving charge (0.081); SMAT final tonight",
+    "Gambia results tonight; Bondi concert, 15,000 expected",
 ]
 
 BADGE_STYLE = {
@@ -363,26 +359,24 @@ def check_widths():
         print("OVERFLOW subhead: %.0fpx" % w(sub, F_R(15)))
         warns += 1
     for i, item in enumerate(ALSO_ON, 1):
-        if w("\u2022 " + item, F_R(14)) > 494:
+        if w("\u2022 " + item, F_R(17)) > 494:
             print("OVERFLOW also-on #%d: %.0fpx" %
-                  (i, w("\u2022 " + item, F_R(14))))
+                  (i, w("\u2022 " + item, F_R(17))))
             warns += 1
-    foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Hasan executed "
-             "\u00b7 F1 qualifying \u00b7 Mangione letter \u00b7 Reko Diq "
-             "ends \u00b7 Lula surgery \u00b7 MI6 speech \u00b7 Hormuz "
-             "tankers \u2014 all Dec 5")
-    foot2 = ("Abby Choi \u00b7 BTC $51,575 \u00b7 Woolworths hack "
-             "\u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots \u00b7 "
-             "Gonz\u00e1lez \u00b7 Netflix tax \u2014 all Dec 4  \u00b7  "
-             "F-16 crash \u2014 Dec 4  \u00b7  Waltz press secretary "
-             "\u2014 Dec 4")
+    foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Dec 5 \u2014 Hasan "
+             "execution, F1 qualifying, Mangione letter, Reko Diq, "
+             "Lula surgery, MI6 speech, Hormuz tankers.")
+    foot2 = ("Dec 4 \u2014 Abby Choi, BTC $51,575, Woolworths hack, "
+             "Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
+             "Netflix tax, F-16 crash, Waltz press secretary.")
     foot3 = ("CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
              "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
              "claim    \u00b7    TODAY \u2014 scheduled for tonight"
              "    \u00b7    SUSPECTED \u2014 cause unconfirmed")
-    for j, line in enumerate((foot1, foot2, foot3), 1):
-        if w(line, F_R(13)) > 1000:
-            print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, F_R(13))))
+    for j, (line, fnt) in enumerate(
+            ((foot1, F_R(14)), (foot2, F_R(14)), (foot3, F_R(13))), 1):
+        if w(line, fnt) > 1000:
+            print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, fnt)))
             warns += 1
     print("width check: %d warnings" % warns)
     return warns
@@ -531,31 +525,28 @@ def draw_map(d):
 
 
 def draw_also_on(d):
-    d.text((12, 912), "ALSO ON SUNDAY 6 DECEMBER \u00b7 8 MORE",
+    d.text((12, 912), "ALSO ON SUNDAY 6 DECEMBER \u00b7 4 MORE",
            font=F_B(17), fill=BLUE)
     for i, item in enumerate(ALSO_ON):
         col = i % 2
         row = i // 2
         x = 12 + col * 506
-        y = 930 + row * 13
-        d.text((x, y), "\u2022 " + item, font=F_R(14), fill=INK)
+        y = 931 + row * 22
+        d.text((x, y), "\u2022 " + item, font=F_R(17), fill=INK)
 
 
 def draw_footer(d):
-    d.line([0, 984, W, 984], fill=CELL_BORDER, width=1)
-    d.text((12, 986),
-           "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Hasan executed "
-           "\u00b7 F1 qualifying \u00b7 Mangione letter \u00b7 Reko Diq "
-           "ends \u00b7 Lula surgery \u00b7 MI6 speech \u00b7 Hormuz "
-           "tankers \u2014 all Dec 5",
-           font=F_R(13), fill=INK)
-    d.text((12, 998),
-           "Abby Choi \u00b7 BTC $51,575 \u00b7 Woolworths hack "
-           "\u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots \u00b7 "
-           "Gonz\u00e1lez \u00b7 Netflix tax \u2014 all Dec 4  \u00b7  "
-           "F-16 crash \u2014 Dec 4  \u00b7  Waltz press secretary "
-           "\u2014 Dec 4",
-           font=F_R(13), fill=INK)
+    d.line([0, 976, W, 976], fill=CELL_BORDER, width=1)
+    d.text((12, 978),
+           "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Dec 5 \u2014 Hasan "
+           "execution, F1 qualifying, Mangione letter, Reko Diq, "
+           "Lula surgery, MI6 speech, Hormuz tankers.",
+           font=F_R(14), fill=INK)
+    d.text((12, 994),
+           "Dec 4 \u2014 Abby Choi, BTC $51,575, Woolworths hack, "
+           "Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
+           "Netflix tax, F-16 crash, Waltz press secretary.",
+           font=F_R(14), fill=INK)
     d.text((12, 1010),
            "CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
            "official statement    \u00b7    CLAIM \u2014 one side\u2019s "

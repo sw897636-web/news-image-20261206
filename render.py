@@ -325,14 +325,14 @@ PINS = {
 }
 
 # Footer lines, shared by check_widths() and draw_footer() so the
-# check always measures exactly what is drawn. FOOT1 is set at
-# 13.5px: at 14px it measures 1008px (over the 1000px limit) once
-# the "(7 stories)" count is added; 13.5px keeps Quick's text
-# verbatim and passes at 972px.
-FOOT1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Dec 5 (7 stories): "
-         "Hasan execution, F1 qualifying, Mangione letter, Reko Diq, "
-         "Lula surgery, MI6 speech, Hormuz tankers.")
-FOOT2 = ("Dec 4 (9 stories): Abby Choi, BTC $51,575, Woolworths "
+# check always measures exactly what is drawn. DATE CHECK is split
+# into three lines (header on its own line) at 15px so each line is
+# short enough to read at 300px; the legend stays at 13px (it already
+# matches the body WHY size and is too long for 15px).
+FOOT0 = "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC"
+FOOT1 = ("Dec 5 (7): Hasan execution, F1 qualifying, Mangione "
+         "letter, Reko Diq, Lula surgery, MI6 speech, Hormuz tankers.")
+FOOT2 = ("Dec 4 (9): Abby Choi, BTC $51,575, Woolworths "
          "hack, Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
          "Netflix tax, F-16 crash, Waltz press secretary.")
 FOOT3 = ("CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
@@ -385,7 +385,8 @@ def check_widths():
                   (i, w("\u2022 " + item, F_R(17))))
             warns += 1
     for j, (line, fnt) in enumerate(
-            ((FOOT1, F_R(13.5)), (FOOT2, F_R(14)), (FOOT3, F_R(13))), 1):
+            ((FOOT0, F_B(15)), (FOOT1, F_R(15)), (FOOT2, F_R(15)),
+             (FOOT3, F_R(13))), 1):
         if w(line, fnt) > 1000:
             print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, fnt)))
             warns += 1
@@ -492,7 +493,7 @@ def draw_tonight(d):
 def draw_map(d):
     d.text((12, 814), "WHERE IT HAPPENED \u2014 13 STORIES PINNED",
            font=F_B(16), fill=BLUE)
-    mx0, my0, mx1, my1 = 12, 832, 1012, 908
+    mx0, my0, mx1, my1 = 12, 832, 1012, 890
     d.rectangle([mx0, my0, mx1, my1], fill=OCEAN)
 
     def px(lon):
@@ -536,21 +537,22 @@ def draw_map(d):
 
 
 def draw_also_on(d):
-    d.text((12, 912), "ALSO ON SUNDAY 6 DECEMBER \u00b7 4 MORE",
+    d.text((12, 894), "ALSO ON SUNDAY 6 DECEMBER \u00b7 4 MORE",
            font=F_B(17), fill=BLUE)
     for i, item in enumerate(ALSO_ON):
         col = i % 2
         row = i // 2
         x = 12 + col * 506
-        y = 931 + row * 22
+        y = 913 + row * 22
         d.text((x, y), "\u2022 " + item, font=F_R(17), fill=INK)
 
 
 def draw_footer(d):
-    d.line([0, 976, W, 976], fill=CELL_BORDER, width=1)
-    d.text((12, 978), FOOT1, font=F_R(13.5), fill=INK)
-    d.text((12, 994), FOOT2, font=F_R(14), fill=INK)
-    d.text((12, 1010), FOOT3, font=F_R(13), fill=GRAY)
+    d.line([0, 958, W, 958], fill=CELL_BORDER, width=1)
+    d.text((12, 960), FOOT0, font=F_B(15), fill=INK)
+    d.text((12, 976), FOOT1, font=F_R(15), fill=INK)
+    d.text((12, 992), FOOT2, font=F_R(15), fill=INK)
+    d.text((12, 1008), FOOT3, font=F_R(13), fill=GRAY)
 
 
 def main():

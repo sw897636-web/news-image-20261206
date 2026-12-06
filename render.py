@@ -72,19 +72,19 @@ STORIES = [
      "Partial count, 03:00 GMT Sun Dec 6"),
     (3, "INDIA", "paw", "CONFIRMED",
      "Man-eater spotted",
-     "Tiger T37 seen inside rescue centre",
-     "WHY: Sighted in zoo campus, not yet caught",
+     "Tiger T37 in Chennai rescue centre",
+     "WHY: Sighted in rescue centre, not yet caught",
      "Times of India + Mathrubhumi, Sun Dec 6"),
     (4, "MARKETS", "bitcoin", "CONFIRMED",
      "BTC steadies $44,014",
      "Low $40,833, steadies $44,014",
-     "WHY: The rout is still sliding",
+     "WHY: Bounced off the overnight low",
      "Finnhub/Binance snapshot, 05:31 UTC Sun"),
     (5, "AUSTRALIA", "island", "CONFIRMED",
-     "Ahead of anniversary",
+     "Bondi: 16 dead",
      "Albanese: \u201cmore needs to be done\u201d",
-     "WHY: PM concedes the fight is not done",
-     "AFP, 06-Dec-2026 09:24"),
+     "WHY: PM marks anniversary, antisemitism fight on",
+     "AFP + Straits Times, Sun Dec 6"),
     (6, "ISRAEL", "building", "CONFIRMED",
      "Eisenkot deadline",
      "Mandate expires tonight, 61 needed",
@@ -99,7 +99,7 @@ STORIES = [
      "US exchanges go 23h",
      "23h/day, 1h pause 20:00\u201321:00 ET",
      "WHY: Biggest US market-hours change in years",
-     "Fast Company + Nasdaq alert, Dec 4"),
+     "Fast Company (Dec 4) + Nasdaq \u00b7 In effect Sun Dec 6"),
     (9, "AUSTRALIA", "fin", "SUSPECTED",
      "Suspected shark death",
      "Man in his 20s killed at Narooma",
@@ -124,7 +124,7 @@ STORIES = [
      "Heatwave to top 40\u00b0C",
      "Fire bans in 9 South Australia areas",
      "WHY: Fire bans across South Australia + Victoria",
-     "ABC, Sun Dec 6"),
+     "ABC + SMH, Sun Dec 6"),
 ]
 
 NUMBERS = [
@@ -519,13 +519,13 @@ def draw_map(d):
     for n in sorted(PINS):
         lon, lat, dx, dy = PINS[n]
         x, y = px(lon), py(lat)
-        d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=RED)
+        d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=RED)
         lx, ly = x + dx, y + dy
         if dx or dy:
             d.line([x, y, lx, ly], fill=RED, width=1)
-        d.ellipse([lx - 9, ly - 9, lx + 9, ly + 9], fill=RED,
+        d.ellipse([lx - 11, ly - 11, lx + 11, ly + 11], fill=RED,
                   outline=(255, 255, 255), width=1)
-        d.text((lx, ly), str(n), font=F_B(12), fill=(255, 255, 255),
+        d.text((lx, ly), str(n), font=F_B(13), fill=(255, 255, 255),
                anchor="mm")
     d.rectangle([mx0, my0, mx1, my1], outline=CELL_BORDER, width=1)
 

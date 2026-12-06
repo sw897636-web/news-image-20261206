@@ -83,7 +83,7 @@ STORIES = [
     (5, "AUSTRALIA", "island", "CONFIRMED",
      "Bondi: 16 dead",
      "Albanese: \u201cmore needs to be done\u201d",
-     "WHY: PM marks anniversary, antisemitism fight on",
+     "WHY: PM speaks as antisemitism fight continues",
      "AFP + Straits Times, Sun Dec 6"),
     (6, "ISRAEL", "building", "CONFIRMED",
      "Eisenkot deadline",
@@ -112,8 +112,8 @@ STORIES = [
      "formula1.com + FIA, race Sun Dec 6"),
     (11, "SWITZERLAND", "pawn", "TODAY",
      "Gukesh must win",
-     "Game 10, 22:00 CST \u2014 trails 5.5\u20133.5",
-     "WHY: Must win tonight to keep the title alive",
+     "Game 10 vs Sindarov, trails 5.5\u20133.5",
+     "WHY: Must beat Sindarov tonight to keep title alive",
      "chess.com + Sportstar, Sun Dec 6"),
     (12, "INDIA", "column", "CONFIRMED",
      "States to ratify quota",
@@ -363,9 +363,9 @@ def check_widths():
         print("OVERFLOW subhead: %.0fpx" % w(sub, F_R(15)))
         warns += 1
     for i, item in enumerate(ALSO_ON, 1):
-        if w("\u2022 " + item, F_R(13)) > 494:
+        if w("\u2022 " + item, F_R(14)) > 494:
             print("OVERFLOW also-on #%d: %.0fpx" %
-                  (i, w("\u2022 " + item, F_R(13))))
+                  (i, w("\u2022 " + item, F_R(14))))
             warns += 1
     foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Hasan executed "
              "\u00b7 F1 qualifying \u00b7 Mangione letter \u00b7 Reko Diq "
@@ -376,13 +376,13 @@ def check_widths():
              "Gonz\u00e1lez \u00b7 Netflix tax \u2014 all Dec 4  \u00b7  "
              "F-16 crash \u2014 Dec 4  \u00b7  Waltz press secretary "
              "\u2014 Dec 4")
-    foot3 = ("CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
+    foot3 = ("CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
              "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
              "claim    \u00b7    TODAY \u2014 scheduled for tonight"
              "    \u00b7    SUSPECTED \u2014 cause unconfirmed")
     for j, line in enumerate((foot1, foot2, foot3), 1):
-        if w(line, F_R(12)) > 1000:
-            print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, F_R(12))))
+        if w(line, F_R(13)) > 1000:
+            print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, F_R(13))))
             warns += 1
     print("width check: %d warnings" % warns)
     return warns
@@ -471,8 +471,8 @@ def draw_tonight(d):
            "F1 Abu Dhabi GP, 21:00 CST \u2014 Russell 282, Norris 274",
            font=F_R(15), fill=INK)
     d.text((x + 10, y + 62),
-           "Chess Game 10, 22:00 CST \u2014 Gukesh must win, trails "
-           "5.5\u20133.5",
+           "Chess Game 10 vs Sindarov, 22:00 CST \u2014 Gukesh must win, "
+           "trails 5.5\u20133.5",
            font=F_R(15), fill=INK)
     d.text((x + 10, y + 86),
            "SMAT final 19:00 \u00b7 PL derbies 22:00 / 00:30 \u00b7 "
@@ -537,8 +537,8 @@ def draw_also_on(d):
         col = i % 2
         row = i // 2
         x = 12 + col * 506
-        y = 930 + row * 12
-        d.text((x, y), "\u2022 " + item, font=F_R(13), fill=INK)
+        y = 930 + row * 13
+        d.text((x, y), "\u2022 " + item, font=F_R(14), fill=INK)
 
 
 def draw_footer(d):
@@ -548,20 +548,20 @@ def draw_footer(d):
            "\u00b7 F1 qualifying \u00b7 Mangione letter \u00b7 Reko Diq "
            "ends \u00b7 Lula surgery \u00b7 MI6 speech \u00b7 Hormuz "
            "tankers \u2014 all Dec 5",
-           font=F_R(12), fill=INK)
+           font=F_R(13), fill=INK)
     d.text((12, 998),
            "Abby Choi \u00b7 BTC $51,575 \u00b7 Woolworths hack "
            "\u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots \u00b7 "
            "Gonz\u00e1lez \u00b7 Netflix tax \u2014 all Dec 4  \u00b7  "
            "F-16 crash \u2014 Dec 4  \u00b7  Waltz press secretary "
            "\u2014 Dec 4",
-           font=F_R(12), fill=INK)
+           font=F_R(13), fill=INK)
     d.text((12, 1010),
-           "CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
+           "CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
            "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
            "claim    \u00b7    TODAY \u2014 scheduled for tonight"
            "    \u00b7    SUSPECTED \u2014 cause unconfirmed",
-           font=F_R(12), fill=GRAY)
+           font=F_R(13), fill=GRAY)
 
 
 def main():

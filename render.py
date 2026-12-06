@@ -138,7 +138,7 @@ NUMBERS = [
 
 ALSO_ON = [
     "Bellarine boat capsize kills 2; Aus Open golf final underway",
-    "Premier League Sunday: London + Tyne-Wear derbies tonight",
+    "PL derbies tonight; OpenAI, Anthropic flag AI encryption flaws",
     "Meninga drink-driving charge (0.081); SMAT final tonight",
     "Gambia results tonight; Bondi concert, 15,000 expected",
 ]
@@ -309,16 +309,37 @@ PINS = {
     2: (-16.6, 13.5, 0, 0),       # Banjul
     3: (80.3, 13.1, 14, 10),      # Chennai
     4: (-0.1, 51.5, 0, 18),      # London (BTC)
-    5: (151.3, -33.9, 0, -18),    # Sydney / Bondi
+    5: (151.3, -33.9, -11, -29),  # Sydney / Bondi (label up-left:
+    # Narooma's dot sits 4px away, so the two numbered circles must
+    # be pulled apart)
     6: (35.2, 31.8, 0, 0),        # Jerusalem
     7: (-77, 39, -18, -4),        # Washington DC
     8: (-74, 40.7, 16, -12),      # New York (23h trading)
-    9: (150.1, -36.2, 18, 0),     # Narooma
+    9: (150.1, -36.2, 30, -10),   # Narooma (label right-up: down
+    # would push the circle below the map edge into ALSO ON)
     10: (54.4, 24.5, 0, 18),      # Abu Dhabi
     11: (6.1, 46.2, 0, 0),        # Geneva
     12: (77.2, 28.6, -14, -14),   # New Delhi
-    13: (138.6, -34.9, 0, 0),     # Adelaide (heatwave)
+    13: (138.6, -34.9, -28, -12), # Adelaide (heatwave: label offset
+    # west over South Australia; the dot itself is on Adelaide)
 }
+
+# Footer lines, shared by check_widths() and draw_footer() so the
+# check always measures exactly what is drawn. FOOT1 is set at
+# 13.5px: at 14px it measures 1008px (over the 1000px limit) once
+# the "(7 stories)" count is added; 13.5px keeps Quick's text
+# verbatim and passes at 972px.
+FOOT1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Dec 5 (7 stories): "
+         "Hasan execution, F1 qualifying, Mangione letter, Reko Diq, "
+         "Lula surgery, MI6 speech, Hormuz tankers.")
+FOOT2 = ("Dec 4 (9 stories): Abby Choi, BTC $51,575, Woolworths "
+         "hack, Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
+         "Netflix tax, F-16 crash, Waltz press secretary.")
+FOOT3 = ("CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
+         "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
+         "claim    \u00b7    TODAY \u2014 scheduled for tonight"
+         "    \u00b7    SUSPECTED \u2014 cause unconfirmed")
+
 
 # ---------------------------------------------------------------- checks
 def check_widths():
@@ -363,18 +384,8 @@ def check_widths():
             print("OVERFLOW also-on #%d: %.0fpx" %
                   (i, w("\u2022 " + item, F_R(17))))
             warns += 1
-    foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Dec 5 \u2014 Hasan "
-             "execution, F1 qualifying, Mangione letter, Reko Diq, "
-             "Lula surgery, MI6 speech, Hormuz tankers.")
-    foot2 = ("Dec 4 \u2014 Abby Choi, BTC $51,575, Woolworths hack, "
-             "Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
-             "Netflix tax, F-16 crash, Waltz press secretary.")
-    foot3 = ("CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
-             "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
-             "claim    \u00b7    TODAY \u2014 scheduled for tonight"
-             "    \u00b7    SUSPECTED \u2014 cause unconfirmed")
     for j, (line, fnt) in enumerate(
-            ((foot1, F_R(14)), (foot2, F_R(14)), (foot3, F_R(13))), 1):
+            ((FOOT1, F_R(13.5)), (FOOT2, F_R(14)), (FOOT3, F_R(13))), 1):
         if w(line, fnt) > 1000:
             print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, fnt)))
             warns += 1
@@ -469,8 +480,8 @@ def draw_tonight(d):
            "trails 5.5\u20133.5",
            font=F_R(15), fill=INK)
     d.text((x + 10, y + 86),
-           "SMAT final 19:00 \u00b7 PL derbies 22:00 / 00:30 \u00b7 "
-           "Gambia results",
+           "Cricket (SMAT) final 19:00 \u00b7 PL derbies 22:00 / 00:30 "
+           "\u00b7 Gambia results",
            font=F_R(15), fill=INK)
     d.text((x + 10, y + 110),
            "Eisenkot announcement also tonight. Outcomes unknown "
@@ -537,22 +548,9 @@ def draw_also_on(d):
 
 def draw_footer(d):
     d.line([0, 976, W, 976], fill=CELL_BORDER, width=1)
-    d.text((12, 978),
-           "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC: Dec 5 \u2014 Hasan "
-           "execution, F1 qualifying, Mangione letter, Reko Diq, "
-           "Lula surgery, MI6 speech, Hormuz tankers.",
-           font=F_R(14), fill=INK)
-    d.text((12, 994),
-           "Dec 4 \u2014 Abby Choi, BTC $51,575, Woolworths hack, "
-           "Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
-           "Netflix tax, F-16 crash, Waltz press secretary.",
-           font=F_R(14), fill=INK)
-    d.text((12, 1010),
-           "CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
-           "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
-           "claim    \u00b7    TODAY \u2014 scheduled for tonight"
-           "    \u00b7    SUSPECTED \u2014 cause unconfirmed",
-           font=F_R(13), fill=GRAY)
+    d.text((12, 978), FOOT1, font=F_R(13.5), fill=INK)
+    d.text((12, 994), FOOT2, font=F_R(14), fill=INK)
+    d.text((12, 1010), FOOT3, font=F_R(13), fill=GRAY)
 
 
 def main():

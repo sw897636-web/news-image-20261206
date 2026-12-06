@@ -1,131 +1,72 @@
 #!/usr/bin/env python3
-"""Render entry.png for make.fun news-image-20261206.
+"""Render the Sunday 6 December 2026 world-news image (1024x1024).
 
-One image summing up the world's news of Sunday 6 December 2026.
-Every fact and figure comes from research-news-image-20261206.md
-(verified 6 Dec 2026, cutoff ~13:30 CST).
-
-Two scheduled events with no outcome yet at press time (the F1 Abu
-Dhabi Grand Prix race and Chess World Championship Game 10) appear as
-TODAY preview mains, not as results: each cell says the event is
-tonight and gives the live standings, never a winner. The other two
-tonight events (SMAT final, Premier League derbies) are scheduled
-items in ALSO ON and in the STILL TO COME TONIGHT box.
-
-Every story cell carries a photo band (Wikimedia Commons CC /
-public-domain photos, see photos.md). No cell uses a stand-in photo
-of the wrong place: the three reused photos (Riyadh skyline, physical
-Bitcoin, Knesset) show the same subject as the story they illustrate.
+Rebuilt from the finished picture itself: every constant below was measured
+off entry.png with PIL (pixel colours, ink boxes, grid geometry) and every
+line of text was read off the picture and checked against the research file.
+Run:  python3 render.py   ->  writes entry.png next to this file.
 """
 import json
-import os
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1024, 1024
-FONT_DIR = os.path.expanduser(
-    "~/workspace/makefun/news-image-20261122-review/"
-    "dejavu-fonts-ttf-2.37/ttf")
+HERE = Path(__file__).resolve().parent
+
+# ---------------------------------------------------------------- colours
+CREAM = (247, 243, 232)      # page background
+NAVY = (20, 38, 76)          # masthead, numbers, tonight border
+RED = (158, 27, 27)          # tags, pins, TODAY badge
+TAN = (237, 230, 211)        # numbers-bar background
+DIVIDER = (201, 194, 178)    # cell borders, numbers dividers, map border
+INK = (26, 26, 26)           # body text
+GREY = (128, 128, 128)       # source lines
+BLUE = (29, 78, 158)         # WHY prefix, OFFICIAL badge
+GREEN = (30, 122, 52)        # CONFIRMED badge
+AMBER = (154, 106, 0)        # SUSPECTED badge
+SUBTLE = (200, 210, 230)     # masthead subtitle on navy
+WHITE = (255, 255, 255)
+TONIGHT_BG = (233, 237, 240)
+TONIGHT_DIM = (110, 110, 110)
+LEGEND_GREY = (120, 120, 120)
+OCEAN = (64, 116, 168)
+GRIDLINE = (110, 155, 195)
+OUTLINE = (70, 70, 70)       # country outlines on the map
+
+# land fills, one per region
+LAND = {
+    "North America": (140, 175, 205),
+    "South America": (165, 195, 135),
+    "Africa": (230, 200, 125),
+    "Europe": (145, 185, 160),
+    "Asia": (205, 180, 140),
+    "Middle East": (222, 150, 105),
+    "Oceania": (175, 160, 205),
+}
+
+# ---------------------------------------------------------------- fonts
+SYS = Path("/usr/share/fonts/truetype/dejavu")
+COND = Path("/home/hatch/workspace/makefun/news-image-20261122-review"
+            "/dejavu-fonts-ttf-2.37/ttf")
 
 
-def _font(name, size):
-    return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+def font(name, size):
+    table = {
+        "sans": SYS / "DejaVuSans.ttf",
+        "sansB": SYS / "DejaVuSans-Bold.ttf",
+        "sansC": COND / "DejaVuSansCondensed.ttf",
+        "sansCB": COND / "DejaVuSansCondensed-Bold.ttf",
+        "serifB": SYS / "DejaVuSerif-Bold.ttf",
+        "serifCB": COND / "DejaVuSerifCondensed-Bold.ttf",
+    }
+    return ImageFont.truetype(str(table[name]), size)
 
 
-def F_SERIF_B(s):
-    return _font("DejaVuSerifCondensed-Bold.ttf", s)
-
-
-def F_B(s):
-    return _font("DejaVuSansCondensed-Bold.ttf", s)
-
-
-def F_R(s):
-    return _font("DejaVuSansCondensed.ttf", s)
-
-
-BG = (247, 243, 232)
-INK = (26, 26, 26)
-BLUE = (20, 38, 76)
-BLUE2 = (29, 78, 158)
-RED = (158, 27, 27)
-CELL_BG = (255, 255, 255)
-CELL_BORDER = (201, 194, 178)
-GRAY = (102, 102, 102)
-GREEN = (30, 122, 52)
-AMBER = (154, 106, 0)
-ICON_BG = (220, 230, 242)
-MAP_BG = (233, 237, 240)
-STRIP_BG = (237, 230, 211)
-
-# ---------------------------------------------------------------- stories
-# n, region, icon, badge, headline, fact, why, source
-STORIES = [
-    (1, "SAUDI ARABIA", "missile", "OFFICIAL",
-     "Riyadh drones downed",
-     "Coalition downs 2 Houthi drones",
-     "WHY: Red Sea war now aims at the capital",
-     "Coalition statement + Arab News, Sun Dec 6"),
-    (2, "THE GAMBIA", "bars", "OFFICIAL",
-     "Barrow leads count",
-     "Barrow 49.04%, 18.87% counted",
-     "WHY: Incumbent ahead, short of a majority",
-     "Partial count, 03:00 GMT Sun Dec 6"),
-    (3, "INDIA", "paw", "CONFIRMED",
-     "Man-eater spotted",
-     "Tiger T37 in Chennai rescue centre",
-     "WHY: Sighted in rescue centre, not yet caught",
-     "Times of India + Mathrubhumi, Sun Dec 6"),
-    (4, "MARKETS", "bitcoin", "CONFIRMED",
-     "BTC steadies $44,014",
-     "Low $40,833, steadies $44,014",
-     "WHY: Bounced off the overnight low",
-     "Finnhub/Binance snapshot, 05:31 UTC Sun"),
-    (5, "AUSTRALIA", "island", "CONFIRMED",
-     "Bondi: 16 dead",
-     "Albanese: \u201cmore needs to be done\u201d",
-     "WHY: PM speaks as antisemitism fight continues",
-     "AFP + Straits Times, Sun Dec 6"),
-    (6, "ISRAEL", "building", "CONFIRMED",
-     "Eisenkot deadline",
-     "Mandate expires tonight, 61 needed",
-     "WHY: Tonight: a government, or the mandate ends",
-     "Al Jazeera + Haaretz, Sun Dec 6"),
-    (7, "USA", "lectern", "CONFIRMED",
-     "Dems curb Iran funds",
-     "Shutdown leverage on Iran funding",
-     "WHY: Power of the purse to stop a war",
-     "AP via TVNZ + Firstpost, 04:46 UTC Sun"),
-    (8, "MARKETS", "chart", "CONFIRMED",
-     "US exchanges go 23h",
-     "23h/day, 1h pause 20:00\u201321:00 ET",
-     "WHY: Biggest US market-hours change in years",
-     "Fast Company (Dec 4) + Nasdaq \u00b7 In effect Sun Dec 6"),
-    (9, "AUSTRALIA", "fin", "SUSPECTED",
-     "Suspected shark death",
-     "Man in his 20s killed at Narooma",
-     "WHY: Fatal surf on an unpatrolled beach",
-     "Xinhua + AFP, Sun Dec 6"),
-    (10, "UAE", "flag", "TODAY",
-     "F1 decider tonight",
-     "Tonight \u2014 Russell 282, Norris 274",
-     "WHY: Title decided in the desert tonight",
-     "formula1.com + FIA, race Sun Dec 6"),
-    (11, "SWITZERLAND", "pawn", "TODAY",
-     "Gukesh must win",
-     "Game 10 vs Sindarov, trails 5.5\u20133.5",
-     "WHY: Must beat Sindarov tonight to keep title alive",
-     "chess.com + Sportstar, Sun Dec 6"),
-    (12, "INDIA", "column", "CONFIRMED",
-     "States to ratify quota",
-     "7 states set to ratify; Bihar first",
-     "WHY: Women\u2019s quota moves to the states",
-     "Times Now + Moneycontrol, Sun Dec 6"),
-    (13, "AUSTRALIA", "flame", "CONFIRMED",
-     "Heatwave to top 40\u00b0C",
-     "Fire bans in 9 South Australia areas",
-     "WHY: Fire bans across South Australia + Victoria",
-     "ABC + SMH, Sun Dec 6"),
-]
+# ---------------------------------------------------------------- content
+MASTHEAD_TITLE = "THE WORLD IN ONE DAY"
+MASTHEAD_DATE = "SUNDAY, 6 DECEMBER 2026"
+MASTHEAD_SUB = ("Riyadh drones downed \u00b7 Barrow leads in Gambia \u00b7 "
+                "BTC low $40,833, steadies $44,014 \u00b7 F1 decider tonight")
 
 NUMBERS = [
     ("2", "DRONES DOWNED \u00b7 RIYADH"),
@@ -133,445 +74,416 @@ NUMBERS = [
     ("$40,833", "BITCOIN OVERNIGHT LOW"),
     ("23", "HOURS/DAY \u00b7 US TRADING"),
     ("16", "BONDI DEATHS (AFP)"),
-    ("5.5\u20133.5", "SINDAROV\u2013GUKESH"),
+    ("5.5\u20133.5", "SINDAROV-GUKESH"),
 ]
 
-ALSO_ON = [
-    "Bellarine boat capsize kills 2; Aus Open golf final underway",
-    "PL derbies tonight; OpenAI, Anthropic flag AI encryption flaws",
-    "Meninga drink-driving charge (0.081); SMAT final tonight",
-    "Gambia results tonight; Bondi concert, 15,000 expected",
+BADGE_COLOUR = {"CONFIRMED": GREEN, "OFFICIAL": BLUE,
+                "SUSPECTED": AMBER, "TODAY": RED}
+
+# tag, badge, title, subtitle, why, source, photo
+CELLS = [
+    ("SUN \u00b7 SAUDI ARABIA", "OFFICIAL", "Riyadh drones downed",
+     "Coalition downs 2 Houthi drones",
+     "Red Sea war now aims at the capital",
+     "Coalition statement + Arab News, Sun Dec 6", "01.jpg"),
+    ("SUN \u00b7 THE GAMBIA", "OFFICIAL", "Barrow leads count",
+     "Barrow 49.04%, 18.87% counted",
+     "Incumbent ahead, short of a majority",
+     "Partial count, 03:00 GMT Sun Dec 6", "02.jpg"),
+    ("SUN \u00b7 INDIA", "CONFIRMED", "Man-eater spotted",
+     "Tiger T37 in Chennai rescue centre",
+     "Sighted in rescue centre, not yet caught",
+     "Times of India + Mathrubhumi, Sun Dec 6", "03.jpg"),
+    ("SUN \u00b7 MARKETS", "CONFIRMED", "BTC steadies $44,014",
+     "Low $40,833, steadies $44,014",
+     "Bounced off the overnight low",
+     "Finnhub/Binance snapshot, 05:31 UTC Sun", "04.jpg"),
+    ("SUN \u00b7 AUSTRALIA", "CONFIRMED", "Bondi: 16 dead",
+     "Albanese: \u201cmore needs to be done\u201d",
+     "PM speaks as antisemitism fight continues",
+     "AFP + Straits Times, Sun Dec 6", "05.jpg"),
+    ("SUN \u00b7 ISRAEL", "CONFIRMED", "Eisenkot deadline",
+     "Mandate expires tonight, 61 needed",
+     "Tonight: a government, or the mandate ends",
+     "Al Jazeera + Haaretz, Sun Dec 6", "06.jpg"),
+    ("SUN \u00b7 USA", "CONFIRMED", "Dems curb Iran funds",
+     "Shutdown leverage on Iran funding",
+     "Power of the purse to stop a war",
+     "AP via TVNZ + Firstpost, 04:46 UTC Sun", "07.jpg"),
+    ("SUN \u00b7 MARKETS", "CONFIRMED", "US exchanges go 23h",
+     "23h/day, 1h pause 20:00\u201321:00 ET",
+     "Biggest US market-hours change in years",
+     "Fast Company (Dec 4) + Nasdaq \u00b7 In effect Sun Dec 6", "08.jpg"),
+    ("SUN \u00b7 AUSTRALIA", "SUSPECTED", "Suspected shark death",
+     "Man in his 20s killed at Narooma",
+     "Fatal surf on an unpatrolled beach",
+     "Xinhua + AFP, Sun Dec 6", "09.jpg"),
+    ("SUN \u00b7 UAE", "TODAY", "F1 decider tonight",
+     "Tonight \u2014 Russell 282, Norris 274",
+     "Title decided in the desert tonight",
+     "formula1.com + FIA, race Sun Dec 6", "10.jpg"),
+    ("SUN \u00b7 SWITZERLAND", "TODAY", "Gukesh must win",
+     "Game 10 vs Sindarov, trails 5.5\u20133.5",
+     "Must beat Sindarov tonight to keep title alive",
+     "chess.com + Sportstar, Sun Dec 6", "11.jpg"),
+    ("SUN \u00b7 INDIA", "CONFIRMED", "States to ratify quota",
+     "7 states set to ratify; Bihar first",
+     "Women\u2019s quota moves to the states",
+     "Times Now + Moneycontrol, Sun Dec 6", "12.jpg"),
+    ("SUN \u00b7 AUSTRALIA", "CONFIRMED", "Heatwave to top 40\u00b0C",
+     "Fire bans in 9 South Australian areas",
+     "Fire bans across South Australia + Victoria",
+     "ABC + SMH, Sun Dec 6", "13.jpg"),
 ]
 
-BADGE_STYLE = {
-    "CONFIRMED": GREEN,
-    "OFFICIAL": BLUE2,
-    "CLAIM": AMBER,
-    "TODAY": RED,
-    "SUSPECTED": AMBER,
-}
+TONIGHT_TITLE = "STILL TO COME TONIGHT"
+TONIGHT_LINES = [
+    "F1 Abu Dhabi GP, 21:00 CST \u2014 Russell 282, Norris 274",
+    "Chess Game 10 vs Sindarov, 22:00 CST \u2014 Gukesh must win, trails 5.5\u20133.5",
+    "Cricket (SMAT) final 19:00 \u00b7 PL derbies 22:00 / 00:30 \u00b7 Gambia results",
+    "Eisenkot announcement also tonight. Outcomes unknown at press time.",
+]
 
-# ---------------------------------------------------------------- pictures
-# Each story cell carries a 326x53 picture band at its top: a Wikimedia
-# Commons (CC / public-domain) photo of the story's own subject (see
-# photos.md), cropped with a vertical focus (0=top, 1=bottom; default
-# 0.42, slightly above centre, where the subject usually sits).
-PHOTO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                         "photos")
-PHOTO_FOCUS = {2: 0.5, 3: 0.5, 4: 0.5, 5: 0.4, 9: 0.5, 11: 0.5}
+MAP_TITLE = "WHERE IT HAPPENED \u2014 13 STORIES PINNED"
 
+ALSO_TITLE = "ALSO ON SUNDAY 6 DECEMBER \u00b7 4 MORE"
+ALSO_LEFT = [
+    "\u2022 Bellarine boat capsize kills 2; Aus Open golf final under way",
+    "\u2022 Meninga drink-driving charge (0.081); SMAT final tonight",
+]
+ALSO_RIGHT = [
+    "\u2022 PL derbies tonight; OpenAI, Anthropic flag AI encryption flaws",
+    "\u2022 Gambia results tonight; Bondi concert, 15,000 expected",
+]
 
-def _load_photos():
-    photos = {}
-    for n in range(1, 14):
-        path = os.path.join(PHOTO_DIR, "%02d.jpg" % n)
-        if not os.path.exists(path):
-            print("MISSING photo #%d: %s" % (n, path))
-            continue
-        im = Image.open(path).convert("RGB")
-        w, h = im.size
-        tw, th = 326, 53
-        scale = max(tw / w, th / h)
-        nw, nh = int(w * scale + 0.5), int(h * scale + 0.5)
-        im = im.resize((nw, nh), Image.LANCZOS)
-        cx0 = (nw - tw) // 2
-        focus = PHOTO_FOCUS.get(n, 0.42)
-        cy0 = int((nh - th) * focus)
-        cy0 = max(0, min(nh - th, cy0))
-        photos[n] = im.crop((cx0, cy0, cx0 + tw, cy0 + th))
-    return photos
+DC_TITLE = "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC"
+DC_LINES = [
+    "Dec 5 (7): Hasan execution, F1 qualifying, Mangione letter, Reko Diq, "
+    "Lula surgery, MI6 speech, Hormuz tankers.",
+    "Dec 4 (9): Abby Choi, BTC $51,575, Woolworths hack, Sydney 41.7\u00b0C, "
+    "Papua riots, Gonz\u00e1lez, Netflix tax, F-16 crash, Waltz press secretary.",
+]
+LEGEND = ("CONFIRMED \u2014 two sources \u00b7 OFFICIAL \u2014 official statement "
+          "\u00b7 CLAIM \u2014 one side\u2019s claim \u00b7 TODAY \u2014 scheduled "
+          "for tonight \u00b7 SUSPECTED \u2014 cause unconfirmed")
 
+# map pins: (lon, lat, circle centre x, circle centre y). The dot sits on the
+# true lon/lat; the numbered circle is offset where pins would collide.
+# Centres measured off the finished picture (red-disc bounding boxes).
+PINS = [
+    (46.7, 24.6, 641, 842),    # 1 Riyadh
+    (-16.6, 13.45, 465, 863),  # 2 Banjul
+    (80.3, 13.1, 749, 873),    # 3 Chennai
+    (-0.1, 51.5, 511, 863),    # 4 London / BTC
+    (151.2, -33.9, 921, 858),  # 5 Bondi
+    (35.2, 31.8, 609, 854),    # 6 Israel
+    (-77.0, 38.9, 280, 847),   # 7 Washington DC
+    (-74.0, 40.7, 322, 841),   # 8 New York
+    (150.1, -36.2, 958, 878),  # 9 Narooma
+    (54.4, 24.5, 663, 876),    # 10 Abu Dhabi
+    (6.1, 46.2, 528, 847),     # 11 Geneva
+    (77.2, 28.6, 712, 843),    # 12 Delhi
+    (138.6, -34.9, 869, 875),  # 13 Adelaide
+]
 
-PHOTOS = _load_photos()
-
-# ---------------------------------------------------------------- icons
-def draw_icon(d, kind, x, y, s=22, color=BLUE):
-    """Draw a small pictogram in a s x s box at (x, y)."""
-    if kind == "flame":
-        d.polygon([(x + 11, y + 1), (x + 14, y + 7), (x + 18, y + 6),
-                   (x + 20, y + 12), (x + 16, y + 20), (x + 6, y + 20),
-                   (x + 2, y + 12), (x + 6, y + 8), (x + 8, y + 4)],
-                  fill=RED)
-    elif kind == "bars":
-        for bx in (4, 10, 16):
-            d.rectangle([x + bx, y + 3, x + bx + 2, y + 19], fill=color)
-    elif kind == "missile":
-        d.polygon([(x + 11, y + 1), (x + 14, y + 6), (x + 14, y + 13),
-                   (x + 11, y + 20), (x + 8, y + 13), (x + 8, y + 6)],
-                  fill=color)
-        d.polygon([(x + 8, y + 13), (x + 3, y + 18), (x + 8, y + 16)],
-                  fill=color)
-        d.polygon([(x + 14, y + 13), (x + 19, y + 18), (x + 14, y + 16)],
-                  fill=color)
-    elif kind == "lectern":
-        d.polygon([(x + 6, y + 20), (x + 16, y + 20), (x + 14, y + 9),
-                   (x + 8, y + 9)], fill=color)
-        d.line([x + 11, y + 9, x + 11, y + 4], fill=color, width=2)
-        d.ellipse([x + 10, y + 2, x + 12, y + 4], fill=color)
-    elif kind == "chart":
-        d.line([x + 3, y + 19, x + 3, y + 4], fill=color, width=2)
-        d.line([x + 3, y + 19, x + 19, y + 19], fill=color, width=2)
-        d.line([x + 4, y + 6, x + 9, y + 10, x + 13, y + 8, x + 18, y + 15],
-               fill=RED, width=2)
-        d.polygon([(x + 18, y + 15), (x + 14, y + 14), (x + 18, y + 18)],
-                  fill=RED)
-    elif kind == "column":
-        d.rectangle([x + 5, y + 3, x + 17, y + 5], fill=color)
-        d.rectangle([x + 8, y + 5, x + 14, y + 18], fill=color)
-        d.rectangle([x + 5, y + 18, x + 17, y + 21], fill=color)
-    elif kind == "building":
-        d.polygon([(x + 3, y + 10), (x + 11, y + 3), (x + 19, y + 10)],
-                  fill=color)
-        for bx in (5, 10, 15):
-            d.rectangle([x + bx, y + 11, x + bx + 2, y + 18], fill=color)
-        d.rectangle([x + 3, y + 18, x + 19, y + 21], fill=color)
-    elif kind == "bitcoin":
-        d.ellipse([x + 2, y + 2, x + 20, y + 20], outline=color, width=2)
-        d.text((x + 11, y + 11), "B", font=F_B(14), fill=color,
-               anchor="mm")
-    elif kind == "island":
-        d.ellipse([x + 3, y + 13, x + 19, y + 19], fill=color)
-        d.line([x + 11, y + 13, x + 11, y + 5], fill=color, width=2)
-        d.line([x + 11, y + 5, x + 6, y + 9], fill=color, width=2)
-        d.line([x + 11, y + 5, x + 16, y + 9], fill=color, width=2)
-        d.line([x + 11, y + 5, x + 11, y + 2], fill=color, width=2)
-    elif kind == "paw":
-        d.ellipse([x + 6, y + 10, x + 16, y + 20], fill=color)
-        for ex, ey in ((5, 5), (11, 3), (17, 5)):
-            d.ellipse([x + ex, y + ey, x + ex + 4, y + ey + 5],
-                      fill=color)
-    elif kind == "fin":
-        d.polygon([(x + 4, y + 14), (x + 11, y + 3), (x + 16, y + 14)],
-                  fill=color)
-        d.line([x + 2, y + 16, x + 20, y + 16], fill=color, width=2)
-        d.line([x + 4, y + 19, x + 18, y + 19], fill=color, width=1)
-    elif kind == "flag":
-        d.line([x + 5, y + 3, x + 5, y + 20], fill=color, width=2)
-        d.rectangle([x + 5, y + 3, x + 19, y + 12], fill=color)
-        d.rectangle([x + 8, y + 3, x + 11, y + 7], fill=(255, 255, 255))
-        d.rectangle([x + 13, y + 8, x + 16, y + 12], fill=(255, 255, 255))
-    elif kind == "pawn":
-        d.ellipse([x + 8, y + 3, x + 14, y + 9], fill=color)
-        d.polygon([(x + 11, y + 9), (x + 6, y + 18), (x + 16, y + 18)],
-                  fill=color)
-        d.rectangle([x + 4, y + 18, x + 18, y + 21], fill=color)
+# photo strips: each photo is resized to 326 wide (Lanczos) and a 53px
+# vertical slice is taken; the slice offset below is per photo, measured
+# off the finished picture (the slice that shows the subject).
+PHOTO_Y0 = [54, 72, 82, 141, 52, 68, 50, 69, 95, 80, 82, 68, 81]
 
 
-# ---------------------------------------------------------------- map
-# Country-level map from Natural Earth 110m admin-0 countries
-# (map_data/ne_110m_admin_0_countries.geojson). Land is coloured by
-# region (continent, with a Middle East override), ocean is a
-# contrasting blue, and country borders are drawn so a viewer can tell
-# which country each pin sits in.
-MAP_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "map_data", "ne_110m_admin_0_countries.geojson")
-
-OCEAN = (64, 116, 168)
-REGION_FILL = {
-    "North America": (140, 175, 205),
-    "South America": (165, 195, 135),
-    "Europe": (145, 185, 160),
-    "Africa": (230, 200, 125),
-    "Asia": (205, 180, 140),
-    "Oceania": (175, 160, 205),
-    "Antarctica": (215, 222, 228),
-}
-MIDDLE_EAST = {"SAU", "IRN", "IRQ", "ISR", "SYR", "JOR", "LBN", "TUR",
-               "EGY", "YEM", "OMN", "ARE", "QAT", "KWT", "BHR", "CYP"}
-MIDDLE_EAST_FILL = (222, 150, 105)
-BORDER = (70, 70, 70)
+def photo_strip(photo):
+    """The 326x53 strip of one photo, as it appears in its cell."""
+    pic = Image.open(HERE / "photos" / photo).convert("RGB")
+    w, h = pic.size
+    resized = pic.resize((PHOTO_W, round(h * PHOTO_W / w)), Image.LANCZOS)
+    y0 = PHOTO_Y0[int(photo[:2]) - 1]
+    return resized.crop((0, y0, PHOTO_W, y0 + PHOTO_H))
 
 
-def _load_countries():
-    with open(MAP_DATA, encoding="utf-8") as fh:
-        data = json.load(fh)
-    countries = []
-    for feat in data["features"]:
-        props = feat["properties"]
-        if props.get("CONTINENT") in ("Seven seas (open ocean)",
-                                      "Antarctica"):
-            continue
-        a3 = props.get("ISO_A3") or props.get("ADM0_A3")
-        if a3 in MIDDLE_EAST:
-            fill = MIDDLE_EAST_FILL
+# ---------------------------------------------------------------- geometry
+COLS = [(12, 340), (348, 676), (684, 1012)]
+ROWS = [130, 266, 402, 538, 674]
+ROW_H = 136
+PHOTO_W, PHOTO_H = 326, 53
+
+MAP_X0, MAP_Y0, MAP_X1, MAP_Y1 = 12, 832, 1012, 890
+
+
+def project(lon, lat):
+    """Equirectangular: lon -180..180 -> x 12..1012, lat 0 at y 870."""
+    return (512 + lon * 1000 / 360.0, 870 - lat * 0.5)
+
+
+def region_of(props):
+    """Map fill colour for one country, from its Natural Earth fields."""
+    if props.get("SUBREGION") == "Western Asia" or props.get("NAME") == "Egypt":
+        return LAND["Middle East"]
+    return LAND.get(props.get("CONTINENT"), LAND["Oceania"])
+
+
+def split_ring(ring):
+    """Cut a lon/lat ring wherever it jumps across the antimeridian."""
+    parts, cur = [], [ring[0]]
+    for a, b in zip(ring, ring[1:]):
+        if abs(b[0] - a[0]) > 180:
+            parts.append(cur)
+            cur = [b]
         else:
-            fill = REGION_FILL.get(props.get("CONTINENT"),
-                                   (190, 190, 190))
-        countries.append((feat["geometry"], fill))
-    return countries
+            cur.append(b)
+    parts.append(cur)
+    return parts
 
 
-COUNTRIES = _load_countries()
-
-# pin number -> (lon, lat, label dx, label dy)
-PINS = {
-    1: (46.7, 24.6, 0, -18),      # Riyadh
-    2: (-16.6, 13.5, 0, 0),       # Banjul
-    3: (80.3, 13.1, 14, 10),      # Chennai
-    4: (-0.1, 51.5, 0, 18),      # London (BTC)
-    5: (151.3, -33.9, -11, -29),  # Sydney / Bondi (label up-left:
-    # Narooma's dot sits 4px away, so the two numbered circles must
-    # be pulled apart)
-    6: (35.2, 31.8, 0, 0),        # Jerusalem
-    7: (-77, 39, -18, -4),        # Washington DC
-    8: (-74, 40.7, 16, -12),      # New York (23h trading)
-    9: (150.1, -36.2, 30, -10),   # Narooma (label right-up: down
-    # would push the circle below the map edge into ALSO ON)
-    10: (54.4, 24.5, 0, 18),      # Abu Dhabi
-    11: (6.1, 46.2, 0, 0),        # Geneva
-    12: (77.2, 28.6, -14, -14),   # New Delhi
-    13: (138.6, -34.9, -28, -12), # Adelaide (heatwave: label offset
-    # west over South Australia; the dot itself is on Adelaide)
-}
-
-# Footer lines, shared by check_widths() and draw_footer() so the
-# check always measures exactly what is drawn. DATE CHECK is split
-# into three lines (header on its own line) at 15px so each line is
-# short enough to read at 300px; the legend stays at 13px (it already
-# matches the body WHY size and is too long for 15px).
-FOOT0 = "DATE CHECK \u2014 EXCLUDED, NOT 6 DEC"
-FOOT1 = ("Dec 5 (7): Hasan execution, F1 qualifying, Mangione "
-         "letter, Reko Diq, Lula surgery, MI6 speech, Hormuz tankers.")
-FOOT2 = ("Dec 4 (9): Abby Choi, BTC $51,575, Woolworths "
-         "hack, Sydney 41.7\u00b0C, Papua riots, Gonz\u00e1lez, "
-         "Netflix tax, F-16 crash, Waltz press secretary.")
-FOOT3 = ("CONFIRMED \u2014 two sources   \u00b7    OFFICIAL \u2014 "
-         "official statement    \u00b7    CLAIM \u2014 one side\u2019s "
-         "claim    \u00b7    TODAY \u2014 scheduled for tonight"
-         "    \u00b7    SUSPECTED \u2014 cause unconfirmed")
+# ---------------------------------------------------------------- text help
+_ink_cache = {}
 
 
-# ---------------------------------------------------------------- checks
-def check_widths():
-    """Print any text that would overflow its box. Returns warning count."""
-    warns = 0
+def _ink_box(s, fnt):
+    """Actual ink box of a string in this font, as (dx, dy, w, h).
 
-    def w(text, f):
-        return f.getlength(text)
-
-    for (n, region, icon, badge, headline, fact, why, src) in STORIES:
-        if w(headline, F_B(27)) > 316:
-            print("OVERFLOW headline #%d: %r = %.0fpx" %
-                  (n, headline, w(headline, F_B(27))))
-            warns += 1
-        if w(fact, F_R(19)) > 316:
-            print("OVERFLOW fact #%d: %r = %.0fpx" %
-                  (n, fact, w(fact, F_R(19))))
-            warns += 1
-        if w(why, F_R(13)) > 316:
-            print("OVERFLOW why #%d: %r = %.0fpx" %
-                  (n, why, w(why, F_R(13))))
-            warns += 1
-        if w(src, F_R(11)) > 316:
-            print("OVERFLOW source #%d: %r = %.0fpx" %
-                  (n, src, w(src, F_R(11))))
-            warns += 1
-        chip = "SUN \u00b7 " + region
-        chip_w = w(chip, F_B(13)) + 12
-        badge_w = w(badge, F_B(11)) + 12
-        row = 30 + chip_w + 4 + badge_w
-        if row > 322:
-            print("OVERFLOW chip row #%d: %.0fpx" % (n, row))
-            warns += 1
-    sub = ("Riyadh drones downed  \u00b7  Barrow leads in Gambia  "
-           "\u00b7  BTC low $40,833, steadies $44,014  \u00b7  F1 decider "
-           "tonight")
-    if w(sub, F_R(15)) > 1000:
-        print("OVERFLOW subhead: %.0fpx" % w(sub, F_R(15)))
-        warns += 1
-    for i, item in enumerate(ALSO_ON, 1):
-        if w("\u2022 " + item, F_R(17)) > 494:
-            print("OVERFLOW also-on #%d: %.0fpx" %
-                  (i, w("\u2022 " + item, F_R(17))))
-            warns += 1
-    for j, (line, fnt) in enumerate(
-            ((FOOT0, F_B(15)), (FOOT1, F_R(15)), (FOOT2, F_R(15)),
-             (FOOT3, F_R(13))), 1):
-        if w(line, fnt) > 1000:
-            print("OVERFLOW footer line %d: %.0fpx" % (j, w(line, fnt)))
-            warns += 1
-    print("width check: %d warnings" % warns)
-    return warns
+    dx/dy is where the ink starts relative to the draw position; w/h is
+    the ink size. Measured by rendering once on a scratch mask, because
+    font.getbbox() counts side bearings the ink never touches.
+    """
+    key = (s, fnt)
+    got = _ink_cache.get(key)
+    if got is None:
+        w = int(fnt.getlength(s)) + 8
+        h = int(fnt.size * 2) + 8
+        mask = Image.new("L", (w, h), 0)
+        md = ImageDraw.Draw(mask)
+        md.text((4, 4), s, font=fnt, fill=255)
+        box = mask.getbbox()
+        got = (box[0] - 4, box[1] - 4, box[2] - box[0], box[3] - box[1])
+        _ink_cache[key] = got
+    return got
 
 
-# ---------------------------------------------------------------- draw
-def draw_masthead(d):
-    d.rectangle([0, 0, W, 88], fill=BLUE)
-    d.text((W // 2, 8), "THE WORLD IN ONE DAY", font=F_SERIF_B(40),
-           fill=(255, 255, 255), anchor="ma")
-    d.text((W // 2, 50), "SUNDAY, 6 DECEMBER 2026", font=F_B(20),
-           fill=(255, 255, 255), anchor="ma")
-    d.text((W // 2, 72),
-           "Riyadh drones downed  \u00b7  Barrow leads in Gambia  "
-           "\u00b7  BTC low $40,833, steadies $44,014  \u00b7  F1 decider "
-           "tonight",
-           font=F_R(15), fill=(200, 210, 230), anchor="ma")
+def text_cx_draw(draw, s, fnt, fill, cx, draw_y):
+    """Draw s centred on cx by advance width, top edge at draw_y.
+
+    This is how the numbers bar is laid out: every value shares one
+    draw_y, so glyphs with different ink tops (like "49.04%" vs
+    "$40,833") land where the original put them instead of being
+    forced onto one ink top.
+    """
+    x = cx - fnt.getlength(s) / 2.0
+    draw.text((x, draw_y), s, font=fnt, fill=fill)
 
 
-def draw_numbers(d):
-    d.rectangle([0, 88, W, 130], fill=STRIP_BG)
-    d.line([0, 88, W, 88], fill=CELL_BORDER, width=1)
-    d.line([0, 130, W, 130], fill=CELL_BORDER, width=1)
-    col_w = W // 6
-    for i, (value, label) in enumerate(NUMBERS):
-        cx = col_w * i + col_w // 2
-        d.text((cx, 92), value, font=F_B(24), fill=BLUE, anchor="ma")
-        d.text((cx, 116), label, font=F_B(11), fill=INK, anchor="ma")
-        if i:
-            d.line([col_w * i, 94, col_w * i, 124], fill=CELL_BORDER,
-                   width=1)
+def text(draw, s, fnt, fill, ink_left=None, ink_top=None, center_x=None):
+    """Draw text placed by its actual ink box (not the font's em box).
 
-
-def draw_cell(img, d, story):
-    n, region, icon, badge, headline, fact, why, src = story
-    col = (n - 1) % 3
-    row = (n - 1) // 3
-    cx = 12 + col * 336
-    cy = 130 + row * 136
-    d.rectangle([cx, cy, cx + 328, cy + 136], fill=CELL_BG,
-                outline=CELL_BORDER, width=1)
-    # picture band across the top of the cell
-    photo = PHOTOS.get(n)
-    if photo is not None:
-        img.paste(photo, (cx + 1, cy + 1))
+    Give ink_top plus either ink_left or center_x. The ink box is measured
+    from a real render, so the same call lands the same pixels every time.
+    """
+    dx, dy, ink_w, _ink_h = _ink_box(s, fnt)
+    if center_x is not None:
+        x = center_x - (ink_w - 1) // 2 - dx
     else:
-        d.rectangle([cx + 1, cy + 1, cx + 327, cy + 54], fill=ICON_BG)
-        draw_icon(d, icon, cx + 150, cy + 16)
-    # number circle, overlaid on the photo with a white ring
-    d.ellipse([cx + 3, cy + 3, cx + 25, cy + 25], fill=BLUE,
-              outline=(255, 255, 255), width=2)
-    d.text((cx + 14, cy + 14), str(n), font=F_B(14),
-           fill=(255, 255, 255), anchor="mm")
-    # date chip, overlaid on the photo
-    chip = "SUN \u00b7 " + region
-    chip_w = F_B(13).getlength(chip) + 12
-    d.rectangle([cx + 30, cy + 3, cx + 30 + chip_w, cy + 23], fill=RED)
-    d.text((cx + 36, cy + 13), chip, font=F_B(13),
-           fill=(255, 255, 255), anchor="lm")
-    # badge pill, right aligned, overlaid on the photo
-    bc = BADGE_STYLE[badge]
-    bw = F_B(11).getlength(badge) + 12
-    bx1 = cx + 328 - 6
-    bx0 = bx1 - bw
-    d.rounded_rectangle([bx0, cy + 3, bx1, cy + 23], radius=10,
-                        fill=(255, 255, 255), outline=bc, width=1)
-    d.text(((bx0 + bx1) // 2, cy + 13), badge, font=F_B(11), fill=bc,
-           anchor="mm")
-    # headline, fact, why, source
-    d.text((cx + 6, cy + 57), headline, font=F_B(27), fill=INK)
-    d.text((cx + 6, cy + 86), fact, font=F_R(19), fill=INK)
-    d.text((cx + 6, cy + 107), "WHY:", font=F_B(13), fill=BLUE2)
-    why_rest = why[4:]
-    d.text((cx + 6 + F_B(13).getlength("WHY:"), cy + 107), why_rest,
-           font=F_R(13), fill=(68, 68, 68))
-    d.text((cx + 6, cy + 121), src, font=F_R(11), fill=GRAY)
+        x = ink_left - dx
+    y = ink_top - dy
+    draw.text((x, y), s, font=fnt, fill=fill)
+    return ink_w
 
 
-def draw_tonight(d):
-    # Fill the two empty slots in the last grid row (row 5, cols 2-3).
-    x, y, w, h = 348, 674, 664, 136
-    d.rectangle([x, y, x + w, y + h], fill=MAP_BG, outline=BLUE, width=1)
-    d.text((x + 10, y + 10), "STILL TO COME TONIGHT", font=F_B(17),
-           fill=BLUE)
-    d.text((x + 10, y + 38),
-           "F1 Abu Dhabi GP, 21:00 CST \u2014 Russell 282, Norris 274",
-           font=F_R(15), fill=INK)
-    d.text((x + 10, y + 62),
-           "Chess Game 10 vs Sindarov, 22:00 CST \u2014 Gukesh must win, "
-           "trails 5.5\u20133.5",
-           font=F_R(15), fill=INK)
-    d.text((x + 10, y + 86),
-           "Cricket (SMAT) final 19:00 \u00b7 PL derbies 22:00 / 00:30 "
-           "\u00b7 Gambia results",
-           font=F_R(15), fill=INK)
-    d.text((x + 10, y + 110),
-           "Eisenkot announcement also tonight. Outcomes unknown "
-           "at press time.",
-           font=F_R(13), fill=GRAY)
+def width_check(draw, items):
+    """Warn about any line wider than the space it has to fit in."""
+    bad = 0
+    for label, s, fnt, limit in items:
+        w = fnt.getlength(s)
+        if w > limit:
+            print(f"WIDTH WARNING: {label} is {w:.0f}px, limit {limit}px")
+            bad += 1
+    return bad
 
 
-def draw_map(d):
-    d.text((12, 814), "WHERE IT HAPPENED \u2014 13 STORIES PINNED",
-           font=F_B(16), fill=BLUE)
-    mx0, my0, mx1, my1 = 12, 832, 1012, 890
-    d.rectangle([mx0, my0, mx1, my1], fill=OCEAN)
+# ---------------------------------------------------------------- build
+def build():
+    img = Image.new("RGB", (1024, 1024), CREAM)
+    d = ImageDraw.Draw(img)
 
-    def px(lon):
-        return mx0 + (lon + 180.0) / 360.0 * (mx1 - mx0)
+    # ---- masthead ----
+    d.rectangle([0, 0, 1023, 87], fill=NAVY)
+    text(d, MASTHEAD_TITLE, font("serifCB", 40), WHITE,
+         ink_top=16, center_x=512)
+    text(d, MASTHEAD_DATE, font("sansCB", 20), WHITE,
+         ink_top=54, center_x=512)
+    text(d, MASTHEAD_SUB, font("sans", 14), SUBTLE,
+         ink_top=74, center_x=512)
 
-    def py(lat):
-        return my1 - (lat + 40.0) / 118.0 * (my1 - my0)
+    # ---- numbers bar ----
+    d.rectangle([0, 88, 1023, 129], fill=TAN)
+    for x in (170, 340, 510, 680, 850):
+        d.line([(x, 94), (x, 124)], fill=DIVIDER, width=1)
+    for i, (value, label) in enumerate(NUMBERS):
+        cx = 85 + i * 170
+        text_cx_draw(d, value, font("sansCB", 24), NAVY, cx, 92)
+        text_cx_draw(d, label, font("sansC", 12), INK, cx, 115)
 
-    # graticule, over the ocean, under the land
-    for lon in range(-150, 180, 30):
-        d.line([px(lon), my0, px(lon), my1], fill=(110, 155, 195),
-               width=1)
-    for lat in (-30, 0, 30, 60):
-        d.line([mx0, py(lat), mx1, py(lat)], fill=(110, 155, 195),
-               width=1)
-    # countries, coloured by region, with borders
-    for geom, fill in COUNTRIES:
+    # ---- story grid ----
+    f_title = font("sansCB", 27)
+    f_sub = font("sansC", 18.8)
+    f_why = font("sansC", 12.8)
+    f_why_b = font("sansCB", 12.8)
+    f_src = font("sansC", 10.9)
+    f_tag = font("sansB", 12)
+    f_badge = font("sansCB", 10)
+    f_digit = font("sansB", 11)
+    for idx, cell in enumerate(CELLS):
+        tag, badge, title, sub, why, src, photo = cell
+        r, c = divmod(idx, 3)
+        x0, x1 = COLS[c]
+        y0 = ROWS[r]
+        d.rectangle([x0, y0, x1, y0 + ROW_H], fill=WHITE)
+        img.paste(photo_strip(photo), (x0 + 1, y0 + 1))
+        d.rectangle([x0, y0, x1, y0 + ROW_H], outline=DIVIDER, width=1)
+        # number circle, top-left of the photo
+        cx, cy = x0 + 14, y0 + 14
+        d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=WHITE)
+        d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=NAVY)
+        text(d, str(idx + 1), f_digit, WHITE, ink_top=cy - 5, center_x=cx)
+        # red tag, right of the number circle
+        tag_w = int(f_tag.getlength(tag)) + 14
+        tx0, tx1 = x0 + 30, x0 + 30 + tag_w
+        d.rectangle([tx0, y0 + 3, tx1, y0 + 23], fill=RED)
+        text(d, tag, f_tag, WHITE, ink_top=y0 + 9,
+             center_x=(tx0 + tx1) // 2)
+        # badge pill, top-right of the photo
+        bcol = BADGE_COLOUR[badge]
+        badge_w = int(f_badge.getlength(badge)) + 24
+        bx1 = x1 - 1
+        bx0 = bx1 - badge_w
+        d.rounded_rectangle([bx0, y0 + 3, bx1, y0 + 23], radius=10,
+                            fill=WHITE, outline=bcol, width=1)
+        text(d, badge, f_badge, bcol, ink_top=y0 + 9,
+             center_x=(bx0 + bx1) // 2)
+        # body lines
+        text(d, title, f_title, INK, ink_left=x0 + 8, ink_top=y0 + 62)
+        text(d, sub, f_sub, INK, ink_left=x0 + 8, ink_top=y0 + 89)
+        text(d, "WHY: ", f_why_b, BLUE, ink_left=x0 + 8, ink_top=y0 + 110)
+        why_x = x0 + 8 + int(f_why_b.getlength("WHY: "))
+        text(d, why, f_why, INK, ink_left=why_x, ink_top=y0 + 110)
+        text(d, src, f_src, GREY, ink_left=x0 + 8, ink_top=y0 + 123)
+
+    # ---- still to come tonight (row 5, columns 2-3) ----
+    tx0, tx1, ty0, ty1 = 348, 1012, 674, 810
+    d.rectangle([tx0, ty0, tx1, ty1], fill=TONIGHT_BG, outline=NAVY, width=1)
+    text(d, TONIGHT_TITLE, font("sansCB", 17), NAVY,
+         ink_left=tx0 + 11, ink_top=687)
+    f_tonight = font("sansC", 15)
+    f_tonight_dim = font("sansC", 13)
+    for i, line in enumerate(TONIGHT_LINES):
+        if i == 3:
+            text(d, line, f_tonight_dim, TONIGHT_DIM,
+                 ink_left=tx0 + 12, ink_top=787)
+        else:
+            text(d, line, f_tonight, INK,
+                 ink_left=tx0 + 12, ink_top=714 + i * 24)
+
+    # ---- map ----
+    text(d, MAP_TITLE, font("sans", 16), NAVY, ink_left=12, ink_top=817)
+    # The sea, the land and the graticule live on their own layer, clipped
+    # to the frame plus one pixel top and bottom: the land pokes a pixel
+    # past the border at the top and bottom (northern Canada, Patagonia),
+    # but Antarctica must not show, so the layer stops at y 831..891.
+    mimg = Image.new("RGB", (1001, 61), CREAM)
+    m = ImageDraw.Draw(mimg)
+    OX, OY = -12, -831  # main-image coords -> layer coords
+
+    def mproj(lon, lat):
+        x, y = project(lon, lat)
+        return (x + OX, y + OY)
+
+    m.rectangle([MAP_X0 + OX, MAP_Y0 + OY, MAP_X1 + OX, MAP_Y1 + OY],
+                fill=OCEAN)
+    # The graticule sits under the land: over the sea it shows, over the
+    # continents the land covers it.
+    for lon in range(-150, 151, 30):
+        x = 512 + lon * 1000 / 360.0
+        m.line([(x + OX, MAP_Y0 + OY), (x + OX, MAP_Y1 + OY)],
+               fill=GRIDLINE, width=1)
+    for lat in (60, 30, 0, -30):
+        y = 870 - lat * 0.5
+        m.line([(MAP_X0 + OX, y + OY), (MAP_X1 + OX, y + OY)],
+               fill=GRIDLINE, width=1)
+    geo = json.loads((HERE / "map_data"
+                      / "ne_110m_admin_0_countries.geojson").read_text())
+    for feat in geo["features"]:
+        fill = region_of(feat["properties"])
+        geom = feat["geometry"]
+        polys = []
         if geom["type"] == "Polygon":
             polys = [geom["coordinates"]]
         elif geom["type"] == "MultiPolygon":
             polys = geom["coordinates"]
-        else:
-            continue
         for poly in polys:
-            ring = poly[0]
-            pts = [(px(lon), py(lat)) for lon, lat in ring]
-            d.polygon(pts, fill=fill, outline=BORDER)
-    # pins
-    for n in sorted(PINS):
-        lon, lat, dx, dy = PINS[n]
-        x, y = px(lon), py(lat)
-        d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=RED)
-        lx, ly = x + dx, y + dy
-        if dx or dy:
-            d.line([x, y, lx, ly], fill=RED, width=1)
-        d.ellipse([lx - 11, ly - 11, lx + 11, ly + 11], fill=RED,
-                  outline=(255, 255, 255), width=1)
-        d.text((lx, ly), str(n), font=F_B(13), fill=(255, 255, 255),
-               anchor="mm")
-    d.rectangle([mx0, my0, mx1, my1], outline=CELL_BORDER, width=1)
+            for ring in poly:
+                for part in split_ring(ring):
+                    xy = [mproj(lon, lat) for lon, lat in part]
+                    m.polygon(xy, fill=fill, outline=OUTLINE)
+    img.paste(mimg, (12, 831))
+    f_pin = font("sansB", 11)
+    for i, (lon, lat, cx, cy) in enumerate(PINS):
+        px_, py_ = project(lon, lat)
+        dx, dy = int(round(px_)), int(round(py_))
+        if (cx, cy) != (dx, dy):
+            d.line([(cx, cy), (dx, dy)], fill=RED, width=1)
+        d.ellipse([px_ - 4, py_ - 4, px_ + 4, py_ + 4], fill=RED)
+        d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=WHITE)
+        d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=RED)
+        text(d, str(i + 1), f_pin, WHITE, ink_top=cy - 5, center_x=cx)
+    d.rectangle([MAP_X0, MAP_Y0, MAP_X1, MAP_Y1], outline=DIVIDER, width=1)
 
+    # ---- footer ----
+    text(d, ALSO_TITLE, font("sansB", 15.3), NAVY, ink_left=12, ink_top=897)
+    f_also = font("sans", 15.1)
+    for i, line in enumerate(ALSO_LEFT):
+        text(d, line, f_also, NAVY, ink_left=12, ink_top=916 + i * 22)
+    for i, line in enumerate(ALSO_RIGHT):
+        text(d, line, f_also, NAVY, ink_left=520, ink_top=916 + i * 22)
+    d.line([(12, 958), (1012, 958)], fill=DIVIDER, width=1)
+    text(d, DC_TITLE, font("sansCB", 15), NAVY, ink_left=13, ink_top=962)
+    f_dc = font("sansC", 15)
+    for i, line in enumerate(DC_LINES):
+        text(d, line, f_dc, INK, ink_left=13, ink_top=978 + i * 16)
+    text(d, LEGEND, font("sans", 12.8), LEGEND_GREY,
+         ink_left=12, ink_top=1011)
 
-def draw_also_on(d):
-    d.text((12, 894), "ALSO ON SUNDAY 6 DECEMBER \u00b7 4 MORE",
-           font=F_B(17), fill=BLUE)
-    for i, item in enumerate(ALSO_ON):
-        col = i % 2
-        row = i // 2
-        x = 12 + col * 506
-        y = 913 + row * 22
-        d.text((x, y), "\u2022 " + item, font=F_R(17), fill=INK)
+    # ---- width self-check ----
+    problems = width_check(d, [
+        ("masthead subtitle", MASTHEAD_SUB, font("sans", 14), 1000),
+        ("tonight L1", TONIGHT_LINES[0], font("sansC", 15), 660),
+        ("tonight L2", TONIGHT_LINES[1], font("sansC", 15), 660),
+        ("tonight L3", TONIGHT_LINES[2], font("sansC", 15), 660),
+        ("tonight L4", TONIGHT_LINES[3], font("sansC", 15), 660),
+        ("also left 1", ALSO_LEFT[0], font("sans", 15), 500),
+        ("also left 2", ALSO_LEFT[1], font("sans", 15), 500),
+        ("also right 1", ALSO_RIGHT[0], font("sans", 15), 490),
+        ("also right 2", ALSO_RIGHT[1], font("sans", 15), 490),
+        ("dc line 1", DC_LINES[0], font("sansC", 15), 1000),
+        ("dc line 2", DC_LINES[1], font("sansC", 15), 1000),
+        ("legend", LEGEND, font("sans", 12.8), 1000),
+    ] + [
+        (f"cell {i + 1} title", cell[2], f_title, 319)
+        for i, cell in enumerate(CELLS)
+    ] + [
+        (f"cell {i + 1} subtitle", cell[3], f_sub, 319)
+        for i, cell in enumerate(CELLS)
+    ] + [
+        (f"cell {i + 1} why", "WHY: " + cell[4], f_why, 319)
+        for i, cell in enumerate(CELLS)
+    ] + [
+        (f"cell {i + 1} source", cell[5], f_src, 319)
+        for i, cell in enumerate(CELLS)
+    ])
+    print(f"width check: {problems} warnings")
 
-
-def draw_footer(d):
-    d.line([0, 958, W, 958], fill=CELL_BORDER, width=1)
-    d.text((12, 960), FOOT0, font=F_B(15), fill=INK)
-    d.text((12, 976), FOOT1, font=F_R(15), fill=INK)
-    d.text((12, 992), FOOT2, font=F_R(15), fill=INK)
-    d.text((12, 1008), FOOT3, font=F_R(13), fill=GRAY)
-
-
-def main():
-    check_widths()
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    draw_masthead(d)
-    draw_numbers(d)
-    for story in STORIES:
-        draw_cell(img, d, story)
-    draw_tonight(d)
-    draw_map(d)
-    draw_also_on(d)
-    draw_footer(d)
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                       "entry.png")
-    img.save(out, "PNG")
-    print("saved", out, img.size)
+    out = HERE / "entry.png"
+    img.save(out)
+    print(f"wrote {out} ({out.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":
-    main()
+    build()
